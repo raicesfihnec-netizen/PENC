@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PENC - Nosotros</title>
+  <link rel="icon" type="image/jpeg" href="img/logo.png">
+<link rel="stylesheet" href="styles.css"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script><script defer src="app.js"></script></head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar"><a class="navbar-logo" href="index.html"><img src="img/logo.png" alt="Logotipo PENC"><span class="logo-name">PENC.</span></a><ul class="navbar-links" id="navbarLinks"><li><a href="index.html">Inicio</a></li><li class="menu-dropdown" id="operationsMenu"><a href="#" id="operationsToggle" aria-expanded="false">Operaciones ⌄</a><ul class="submenu"><li><a href="nacionalizacion.html?operacion=importacion">Importación</a></li><li><a href="nacionalizacion.html?operacion=exportacion">Exportación</a></li><li><a href="nacionalizacion.html?operacion=transito">Tránsito aduanero</a></li><li><a href="nacionalizacion.html?operacion=reexportacion">Reexportación</a></li><li><a href="nacionalizacion.html">Documentación</a></li></ul></li><li><a href="nosotros.html">Nosotros</a></li><li><a href="contacto.html">Contacto</a></li></ul><div class="user-profile-menu"><div class="user-info"><span class="user-avatar" data-user-avatar>U</span><span class="user-name" data-user-name>Usuario</span></div><ul class="user-submenu"><li><a href="admin.html" data-admin-link style="display:none">Administración</a></li><li><a href="login.html" data-logout>Cerrar sesión</a></li></ul></div><button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button></nav>
+
+  <!-- CONTENIDO NOSOTROS -->
+  <section class="nosotros-section">
+
+    <!-- Encabezado -->
+    <div class="nosotros-header">
+      <h1>PENC</h1>
+      <div class="linea"></div>
+      <p>
+        En PENC, creemos que la verdadera comprensión del comercio internacional nace de la práctica.
+        Nuestra plataforma nace como una iniciativa colaborativa diseñada para cerrar la brecha entre
+        la teoría universitaria y la realidad operativa del sector logístico y aduanero.
+        Aquí, cada estudiante tiene la oportunidad de interactuar con flujos de trabajo reales,
+        dominar la documentación comercial y comprender los controles normativos que mueven
+        las cadenas de suministro globales.
+      </p>
+    </div>
+
+    <!-- Misión y Visión -->
+    <div class="mv-grid">
+
+      <div class="mv-card mision">
+        <h3>Misión</h3>
+        <p>
+          Contribuir a la excelencia en la formación de futuros profesionales, mediante un sistema
+          de simulación que integra la facilitación comercial y el rigor de los controles aduaneros.
+          Nuestra misión es promover prácticas innovadoras, ágiles y transparentes que, en última
+          instancia, fortalezcan la competitividad y la prosperidad del país.
+        </p>
+      </div>
+
+      <div class="mv-card vision">
+        <h3>Visión</h3>
+        <p>
+          Convertirnos en la plataforma de referencia para la enseñanza de procesos aduaneros
+          en nuestra Universidad, consolidándonos como una herramienta evolutiva y colaborativa.
+          Aspiramos a trascender el ámbito de un proyecto académico para integrar a las futuras
+          generaciones de estudiantes, creando un ecosistema de aprendizaje continuo que eleve
+          los estándares de formación técnica en el país.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    // Obtener el nombre del usuario desde localStorage
+    const nombre = localStorage.getItem('nombreUsuario') || 'Usuario';
+    document.getElementById('navNombreUsuario').textContent = nombre;
+
+    // Función para Cerrar Sesión
+    function cerrarSesion() {
+      if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+        localStorage.removeItem('nombreUsuario');
+        window.location.href = 'login.html'; // Cambia 'login.html' por la ruta de tu pantalla de login
+      }
+    }
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; padding-top: 65px; background: #f9f9f9; }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 32px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .logo-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1a3a6b;
+      letter-spacing: 1px;
+    }
+    .navbar-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .navbar-links a {
+      text-decoration: none;
+      color: #444;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .navbar-links a:hover { color: #1a3a6b; }
+    .navbar-links a.active { color: #1a3a6b; font-weight: bold; border-bottom: 2px solid #3ab5c6; padding-bottom: 2px; }
+
+    /* Menu Dropdown Servicios */
+    .menu-dropdown { position: relative; }
+    .submenu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      list-style: none;
+      min-width: 160px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 999;
+    }
+    .submenu li a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: #444;
+      text-decoration: none;
+    }
+    .submenu li a:hover {
+      background: #f0f4ff;
+      color: #1a3a6b;
+    }
+    .menu-dropdown:hover .submenu {
+      display: block;
+    }
+
+    /* PERFIL DE USUARIO Y CERRAR SESIÓN */
+    .user-profile-menu {
+      position: relative;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 20px;
+      transition: background 0.2s;
+    }
+    .user-profile-menu:hover {
+      background: #f0f4ff;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-icon {
+      font-size: 18px;
+    }
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a3a6b;
+    }
+    .user-submenu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      list-style: none;
+      min-width: 150px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 999;
+      overflow: hidden;
+    }
+    .user-submenu li a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: #e74c3c;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .user-submenu li a:hover {
+      background: #fdf2f2;
+    }
+    .user-profile-menu:hover .user-submenu {
+      display: block;
+    }
+
+    /* NOSOTROS */
+    .nosotros-section { padding: 60px 32px; max-width: 860px; margin: 0 auto; text-align: center; }
+
+    .nosotros-header { text-align: center; margin-bottom: 48px; }
+    .nosotros-header h1 {
+      font-size: 30px;
+      font-weight: bold;
+      color: #1a3a6b;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .linea {
+      width: 50px; height: 3px;
+      background: #3ab5c6;
+      margin: 0 auto 24px;
+      border-radius: 2px;
+    }
+    .nosotros-header p {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.9;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Tarjetas Misión y Visión */
+    .mv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 16px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      justify-content: center;
+    }
+    .mv-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 32px 28px;
+      transition: box-shadow 0.2s;
+    }
+    .mv-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .mv-card.mision { border-top: 4px solid #1a3a6b; }
+    .mv-card.vision  { border-top: 4px solid #3ab5c6; }
+    .mv-icon { font-size: 34px; margin-bottom: 12px; }
+    .mv-card h3 { font-size: 18px; margin-bottom: 14px; }
+    .mv-card.mision h3 { color: #1a3a6b; }
+    .mv-card.vision  h3 { color: #3ab5c6; }
+    .mv-card p { font-size: 13px; color: #666; line-height: 1.9; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .mv-grid { grid-template-columns: 1fr; }
+      .navbar-links { display: none; }
+    }
+    /* ESTILOS DEL FOOTER */
+.footer-site {
+  background: #1a3a6b;
+  color: white;
+  padding: 24px 32px;
+  margin-top: 40px;
+}
+.footer-content {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-brand .logo-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #3ab5c6;
+  letter-spacing: 1px;
+}
+.footer-brand p {
+  font-size: 12px;
+  color: #ccc;
+  margin-top: 4px;
+}
+.footer-copy p {
+  font-size: 12px;
+  color: #aaa;
+}
+  
+    body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif!important;background:#f5f5f7!important;padding-top:72px!important}
+    .navbar{height:72px!important;padding:0 max(5%,calc((100% - 1240px)/2))!important;background:rgba(255,255,255,.84)!important;backdrop-filter:blur(22px)!important;border-bottom:1px solid #e5e5ea!important;box-shadow:none!important}
+    .navbar-logo img{width:40px!important;height:40px!important}
+    .logo-name{color:#1d1d1f!important;font-size:20px!important}
+    .navbar-links a{color:#424245!important}.navbar-links a:hover{color:#1769aa!important}
+    .contacto-section,.nosotros-section{max-width:1120px!important;padding:65px 24px 90px!important}
+    .contacto-header h1,.nosotros-header h1{font-size:clamp(34px,5vw,48px)!important;letter-spacing:-2px!important;color:#1d1d1f!important;text-transform:none!important}
+    .contacto-grid,.mv-grid{gap:22px!important}
+    .info-card,.form-card,.mv-card{border:1px solid #e5e5ea!important;border-radius:22px!important;padding:28px!important;box-shadow:0 8px 28px rgba(0,0,0,.035)!important}
+    .info-card h3,.form-card h3,.mv-card h3{color:#1d1d1f!important;border-color:#e5e5ea!important}
+    .field input,.field select,.field textarea{border-radius:11px!important;padding:12px!important}
+    .btn-enviar{background:#1769aa!important;border-radius:30px!important;padding:13px 22px!important}
+    @media(max-width:900px){.navbar-links{display:none}.navbar-links.open{display:flex!important;position:absolute;top:72px;left:0;width:100%;padding:15px 24px 24px;background:rgba(255,255,255,.98);flex-direction:column;align-items:stretch;gap:0}.contacto-grid,.mv-grid{grid-template-columns:1fr!important}}
+    </style>
+  <!-- FOOTER UNIFICADO -->
+<footer class="footer-site">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <span class="logo-name">PENC</span>
+      <p>Plataforma Estudiantil de Nacionalización de Carga</p>
+    </div>
+    <div class="footer-copy">
+      <p>© 2026 PENC - Proyecto Académico. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

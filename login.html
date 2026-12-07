@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f7">
+<title>Acceso | PENC</title><link rel="icon" href="img/logo.png"><link rel="stylesheet" href="styles.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+.auth-tabs{display:flex;gap:6px;padding:5px;background:#f1f1f4;border-radius:13px;margin:0 0 22px}.auth-tabs button{flex:1;border:0;border-radius:10px;padding:11px 8px;background:transparent;color:#62626a;font-size:12px;font-weight:650;cursor:pointer}.auth-tabs button.active{background:#fff;color:#1769aa;box-shadow:0 2px 8px #0000000d}.auth-form[hidden]{display:none}.success-msg{display:none;padding:11px;background:#edf9f0;border-radius:10px;color:#176b32;font-size:12px;margin:12px 0}.auth-help{font-size:11px;color:#777;line-height:1.65;margin-top:15px}.auth-form .primary-btn{margin-top:7px}.field small{font-size:10px;color:#777;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="login-page"><section class="login-card">
+<div class="login-brand"><img src="img/logo.png" alt="Logo PENC"><h1>Bienvenido a PENC.</h1><p>Plataforma Estudiantil de Nacionalización de Carga</p></div>
+<div class="auth-tabs" role="tablist"><button type="button" class="active" id="tabLogin">Iniciar sesión</button><button type="button" id="tabRegister">Crear cuenta</button></div>
+<form id="loginForm" class="auth-form">
+<div class="field"><label for="rol">Tipo de usuario</label><select id="rol" required><option value="estudiante">Estudiante</option><option value="docente">Docente</option><option value="administrador">Administrador</option></select></div>
+<div class="field"><label for="usuario" id="userLabel">Número de cuenta estudiantil</label><input id="usuario" autocomplete="username" placeholder="Ingresa tu número de cuenta" required></div>
+<div class="field"><label for="contrasena">Contraseña</label><input id="contrasena" type="password" autocomplete="current-password" placeholder="Tu contraseña" required></div>
+<p class="error-msg" id="loginError" role="alert"></p><button class="primary-btn" type="submit">Iniciar sesión →</button>
+<p class="role-note">Los docentes y administradores reciben sus credenciales de la administración de PENC.</p>
+</form>
+<form id="registerForm" class="auth-form" hidden>
+<div class="field"><label for="nombreNuevo">Nombre completo</label><input id="nombreNuevo" autocomplete="name" maxlength="90" placeholder="Nombre y apellidos" required></div>
+<div class="field"><label for="cuentaNueva">Número de cuenta estudiantil</label><input id="cuentaNueva" autocomplete="username" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" placeholder="Ej. 20241001234" required><small>Usa de 3 a 30 caracteres: letras, números, punto, guion o guion bajo.</small></div>
+<div class="field"><label for="claveNueva">Crear contraseña</label><input id="claveNueva" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" required></div>
+<div class="field"><label for="confirmarClave">Confirmar contraseña</label><input id="confirmarClave" type="password" autocomplete="new-password" minlength="6" placeholder="Repite tu contraseña" required></div>
+<p class="error-msg" id="registerError" role="alert"></p><p class="success-msg" id="registerSuccess" role="status"></p>
+<button class="primary-btn" type="submit">Crear mi cuenta →</button>
+<p class="auth-help">El registro público crea únicamente cuentas de estudiante. Los perfiles de docentes y administradores deben ser creados por el administrador.</p>
+</form>
+</section></main>
+<script>
+const firebaseConfig={apiKey:'AIzaSyCXRbZrghHeqVl3hIncbG7SWM2Fy4JjUts',authDomain:'penc-43283.firebaseapp.com',projectId:'penc-43283',storageBucket:'penc-43283.firebasestorage.app',messagingSenderId:'11220893194',appId:'1:11220893194:web:ae58d69bd9fdac194569f3',measurementId:'G-C33NMCYDB7'};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
+const $=id=>document.getElementById(id),loginForm=$('loginForm'),registerForm=$('registerForm');
+function showTab(which){const isLogin=which==='login';loginForm.hidden=!isLogin;registerForm.hidden=isLogin;$('tabLogin').classList.toggle('active',isLogin);$('tabRegister').classList.toggle('active',!isLogin);$('loginError').style.display='none';$('registerError').style.display='none';$('registerSuccess').style.display='none';}
+$('tabLogin').addEventListener('click',()=>showTab('login'));$('tabRegister').addEventListener('click',()=>showTab('register'));
+const role=$('rol'),label=$('userLabel'),user=$('usuario');role.addEventListener('change',()=>{label.textContent=role.value==='estudiante'?'Número de cuenta estudiantil':'Usuario asignado';user.placeholder=role.value==='estudiante'?'Ingresa tu número de cuenta':'Ingresa tu usuario';$('loginError').style.display='none'});
+function makeEmail(account){return account.trim().toLowerCase()+'@usuarios.penc.local'}
+loginForm.addEventListener('submit',async e=>{e.preventDefault();const r=role.value,u=user.value.trim(),p=$('contrasena').value,btn=e.submitter;btn.disabled=true;btn.textContent='Validando…';$('loginError').style.display='none';try{const cred=await auth.signInWithEmailAndPassword(makeEmail(u),p);const snap=await db.collection('usuarios').doc(cred.user.uid).get();if(!snap.exists)throw new Error('No existe el perfil de este usuario en Firestore.');const profile=snap.data();if(profile.activo===false||profile.rol!==r)throw new Error('El perfil está desactivado o el tipo de usuario no coincide.');localStorage.setItem('nombreUsuario',profile.nombre||u);localStorage.setItem('rolUsuario',profile.rol);localStorage.setItem('cuentaUsuario',profile.cuenta||u);localStorage.setItem('sesionPENC','activa');localStorage.setItem('uidPENC',cred.user.uid);location.href=profile.rol==='administrador'?'admin.html':'index.html';}catch(err){console.error(err);$('loginError').textContent=err.code==='auth/invalid-credential'?'Credenciales incorrectas.':(err.message||'No se pudo iniciar sesión.');$('loginError').style.display='block';}finally{btn.disabled=false;btn.textContent='Iniciar sesión →';}});
+registerForm.addEventListener('submit',async e=>{e.preventDefault();const name=$('nombreNuevo').value.trim(),account=$('cuentaNueva').value.trim(),password=$('claveNueva').value,confirm=$('confirmarClave').value,btn=e.submitter,err=$('registerError'),ok=$('registerSuccess');err.style.display='none';ok.style.display='none';if(!/^[A-Za-z0-9._-]{3,30}$/.test(account)){err.textContent='Revisa el número de cuenta: usa entre 3 y 30 letras, números, puntos, guiones o guion bajo.';err.style.display='block';return;}if(password!==confirm){err.textContent='Las contraseñas no coinciden.';err.style.display='block';return;}if(password.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';err.style.display='block';return;}btn.disabled=true;btn.textContent='Creando cuenta…';let createdUser=null;try{const credential=await auth.createUserWithEmailAndPassword(makeEmail(account),password);createdUser=credential.user;await db.collection('usuarios').doc(createdUser.uid).set({uid:createdUser.uid,nombre:name,cuenta:account,rol:'estudiante',activo:true,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});await auth.signOut();registerForm.reset();ok.textContent='¡Cuenta creada y guardada! Ya puedes iniciar sesión con tu número de cuenta y contraseña.';ok.style.display='block';showTab('login');$('loginError').textContent='Cuenta creada correctamente. Inicia sesión.';$('loginError').style.display='block';$('usuario').value=account;$('rol').value='estudiante';}catch(error){console.error(error);if(createdUser){try{await createdUser.delete()}catch(cleanupError){console.warn('No se pudo limpiar la cuenta Auth incompleta',cleanupError)}}let msg=error.message||'No se pudo crear la cuenta.';if(error.code==='auth/email-already-in-use')msg='Ese número de cuenta ya está registrado.';else if(error.code==='auth/weak-password')msg='La contraseña debe tener al menos 6 caracteres.';else if(error.code==='permission-denied')msg='Firebase rechazó guardar el perfil. Actualiza y publica las reglas de Firestore incluidas en el proyecto.';err.textContent=msg;err.style.display='block';}finally{btn.disabled=false;btn.textContent='Crear mi cuenta →';}});
+</script>
+</body></html>
