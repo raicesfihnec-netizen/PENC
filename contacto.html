@@ -9,7 +9,7 @@
 <body>
 
   <!-- NAVBAR -->
-  <nav class="navbar"><a class="navbar-logo" href="index.html"><img src="img/logo.png" alt="Logotipo PENC"><span class="logo-name">PENC.</span></a><ul class="navbar-links" id="navbarLinks"><li><a href="index.html">Inicio</a></li><li class="menu-dropdown" id="operationsMenu"><a href="#" id="operationsToggle" aria-expanded="false">Operaciones ⌄</a><ul class="submenu"><li><a href="nacionalizacion.html?operacion=importacion">Importación</a></li><li><a href="nacionalizacion.html?operacion=exportacion">Exportación</a></li><li><a href="nacionalizacion.html?operacion=transito">Tránsito aduanero</a></li><li><a href="nacionalizacion.html?operacion=reexportacion">Reexportación</a></li><li><a href="nacionalizacion.html">Documentación</a></li></ul></li><li><a href="nosotros.html">Nosotros</a></li><li><a href="contacto.html">Contacto</a></li></ul><div class="user-profile-menu"><div class="user-info"><span class="user-avatar" data-user-avatar>U</span><span class="user-name" data-user-name>Usuario</span></div><ul class="user-submenu"><li><a href="admin.html" data-admin-link style="display:none">Administración</a></li><li><a href="login.html" data-logout>Cerrar sesión</a></li></ul></div><button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button></nav>
+  <nav class="navbar"><a class="navbar-logo" href="index.html"><img src="img/logo.png" alt="Logotipo PENC"><span class="logo-name">PENC.</span></a><ul class="navbar-links" id="navbarLinks"><li><a href="index.html">Inicio</a></li><li class="menu-dropdown" id="operationsMenu"><a href="#" id="operationsToggle" aria-expanded="false">Operaciones ⌄</a><ul class="submenu"><li><a href="nacionalizacion.html?operacion=importacion">Importación</a></li><li><a href="nacionalizacion.html?operacion=exportacion">Exportación</a></li><li><a href="nacionalizacion.html?operacion=transito">Tránsito aduanero</a></li><li><a href="nacionalizacion.html?operacion=reexportacion">Reexportación</a></li></ul></li><li><a href="nosotros.html">Nosotros</a></li><li><a href="contacto.html">Contacto</a></li></ul><div class="user-profile-menu"><div class="user-info"><span class="user-avatar" data-user-avatar>U</span><span class="user-name" data-user-name>Usuario</span></div><ul class="user-submenu"><li><a href="admin.html" data-admin-link style="display:none">Administración</a></li><li><a href="login.html" data-logout>Cerrar sesión</a></li></ul></div><button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button></nav>
 
   <!-- CONTENIDO CONTACTO -->
   <section class="contacto-section">
@@ -70,12 +70,12 @@
 
           <div class="field">
             <label>Correo Electrónico</label>
-            <input type="email" placeholder="correo@ejemplo.com" required />
+            <input type="email" id="correoContacto" placeholder="correo@ejemplo.com" required />
           </div>
 
           <div class="field">
             <label>Motivo de Consulta</label>
-            <select required>
+            <select id="motivoContacto" required>
               <option value="">Seleccione una opción</option>
               <option value="duas">Dudas sobre Tramitación Aduanera</option>
               <option value="plataforma">Soporte Técnico de la Plataforma</option>
@@ -85,7 +85,8 @@
 
           <div class="field">
             <label>Mensaje</label>
-            <textarea rows="4" placeholder="Escribe tu mensaje o duda aquí..." required></textarea>
+            <textarea id="mensajeContacto" rows="4" placeholder="Escribe tu mensaje o duda aquí..." required></textarea>
+          <p id="estadoContacto" role="status" aria-live="polite" class="muted"></p>
           </div>
 
           <button type="submit" class="btn-enviar">Enviar Mensaje →</button>
@@ -97,22 +98,48 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const nombre = localStorage.getItem('nombreUsuario') || 'Usuario';
-      document.getElementById('navNombreUsuario').textContent = nombre;
-      document.getElementById('inputNombreContacto').value = nombre;
+      const nombreInput = document.getElementById('inputNombreContacto');
+      if (nombreInput) nombreInput.value = nombre;
     });
 
-    function cerrarSesion() {
-      if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-        localStorage.removeItem('nombreUsuario');
-        window.location.href = 'login.html';
+    async function enviarMensaje(e) {
+      e.preventDefault();
+      const form = e.target;
+      const estado = document.getElementById('estadoContacto');
+      const boton = form.querySelector('button[type="submit"]');
+      const user = firebase.auth().currentUser;
+      if (!user) {
+        estado.textContent = 'Tu sesión no está activa. Inicia sesión nuevamente.';
+        return;
+      }
+      const nombre = document.getElementById('inputNombreContacto').value.trim();
+      const correo = document.getElementById('correoContacto').value.trim();
+      const motivo = document.getElementById('motivoContacto').value;
+      const mensaje = document.getElementById('mensajeContacto').value.trim();
+      if (!nombre || !correo || !motivo || !mensaje) return;
+      boton.disabled = true;
+      estado.textContent = 'Enviando mensaje…';
+      try {
+        await firebase.firestore().collection('comentarios').add({
+          uid: user.uid,
+          nombre,
+          correo,
+          motivo,
+          mensaje,
+          estado: 'nuevo',
+          creadoEn: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        estado.textContent = '✓ Tu mensaje se guardó correctamente. Gracias por compartirlo.';
+        form.reset();
+        document.getElementById('inputNombreContacto').value = nombre;
+      } catch (error) {
+        console.error('Error guardando comentario:', error);
+        estado.textContent = 'No se pudo enviar el mensaje: ' + (error.message || 'intenta nuevamente.');
+      } finally {
+        boton.disabled = false;
       }
     }
-
-    function enviarMensaje(e) {
-      e.preventDefault();
-      alert('✅ ¡Mensaje enviado exitosamente! El equipo académico responderá a la brevedad.');
-      e.target.reset();
-    }
+    window.enviarMensaje = enviarMensaje;
   </script>
 
   <style>
